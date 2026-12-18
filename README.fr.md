@@ -104,14 +104,23 @@ Les versions publiées sont signées (Developer ID) et notarisées par Apple :
 elles s'ouvrent sans alerte. App universelle Apple Silicon et Intel, macOS 14
 ou plus récent.
 
-### Pourquoi pas le Mac App Store ?
+### Édition Mac App Store
 
-Une app du Mac App Store doit tourner dans le bac à sable d'Apple, qui ne
-lui laisse que son propre dossier et les fichiers choisis à la main. Setal ne
-pourrait plus atteindre `~/Library/Developer`, `~/.gradle` ou ton dossier de
-code, ni y lancer `docker`, `xcrun simctl`, `git` ou `psql`, ni arrêter un
-autre processus : plus rien ne marcherait. Elle est donc distribuée hors du
-store, signée et notarisée par Apple.
+Setal est aussi sur le Mac App Store. Les apps y tournent dans le bac à sable
+d'Apple, donc cette édition en fait moins :
+
+- elle demande une fois l'accès à ton dossier personnel ;
+- Données système : seulement les éléments qui suppriment des fichiers
+  (Xcode, Gradle, Android, Yarn, bun, Cargo, Maven, IDE, caches, journaux,
+  sauvegardes, installeurs, Corbeille). Pas de Docker, simulateurs
+  (`simctl`), Homebrew, npm, pnpm, uv, Go, Time Machine ni PostgreSQL : le
+  bac à sable interdit de lancer ces outils ;
+- Projets et Worktrees : identiques (avec le `git` d'Xcode) ;
+- Mémoire : liste les processus et copie la commande pour les arrêter, sans
+  les arrêter elle-même.
+
+Même code, mêmes règles de sécurité : l'app détecte le bac à sable au
+lancement. [Politique de confidentialité](PRIVACY.md).
 
 ## Prérequis
 
@@ -160,7 +169,10 @@ Publier une version : changer la version dans `Resources/Info.plist`,
 déplacer les notes « Unreleased » du [CHANGELOG](CHANGELOG.md), puis
 `git tag v1.2.0 && git push origin main v1.2.0`. Le workflow
 [Release](.github/workflows/release.yml) teste, signe, notarise et publie le
-zip dans les Releases GitHub.
+zip dans les Releases GitHub. Pour le Mac App Store : `./build-app.sh --store` avec
+`STORE_IDENTITY`, `STORE_PROFILE` et `STORE_INSTALLER`, puis
+`./Scripts/upload-app-store.sh` avec la clé API App Store Connect (voir le
+README anglais).
 
 ## Pas couvert (exprès)
 

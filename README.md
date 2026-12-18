@@ -120,14 +120,21 @@ Releases are signed with a Developer ID and notarized by Apple, so they open
 without any warning. Universal binary: Apple Silicon and Intel, macOS 14 or
 later.
 
-### Why not the Mac App Store?
+### Mac App Store edition
 
-Apps on the Mac App Store must run in Apple's sandbox. The sandbox only lets
-an app touch its own container and the files you pick by hand: Setal could
-no longer reach `~/Library/Developer`, `~/.gradle` or your code folder, run
-`docker`, `xcrun simctl`, `git` or `psql` on them, or stop another process.
-Everything Setal does would stop working, so it ships outside the store,
-signed and notarized by Apple instead.
+Setal is also on the Mac App Store. Apps there must run in Apple's sandbox,
+so that edition does less:
+
+| | Download (notarized) | Mac App Store |
+|---|---|---|
+| Access | everything, right away | asks once for your home folder |
+| System Data | all items | items that only delete files: Xcode, Gradle, Android, Yarn, bun, Cargo, Maven, IDEs, caches, logs, backups, installers, Trash |
+| Docker, simulators (`simctl`), Homebrew, npm, pnpm, uv, Go, Time Machine, PostgreSQL | yes | no: the sandbox forbids running these tools |
+| Projects and Worktrees tabs | yes | yes (with Xcode's `git`) |
+| Memory tab | stops processes, shows their real memory | lists them and copies the command to stop them |
+
+Same code, same safety rules: the app detects the sandbox when it starts.
+[Privacy policy](PRIVACY.md).
 
 ### Build from source
 
@@ -186,7 +193,7 @@ Sources/SetalCore/   testable logic: catalog, executor, path guard, scanners, sh
                      worktrees, PostgreSQL, memory and processes
 Sources/Setal/       SwiftUI interface: one model and one view per tab
 Resources/           Info.plist, Localizable.xcstrings (String Catalog)
-Scripts/             icon generator, notarization, string sync
+Scripts/             icon generator, notarization, App Store upload, string sync
 ```
 
 ### Releasing
@@ -198,6 +205,18 @@ Scripts/             icon generator, notarization, string sync
 3. The [Release workflow](.github/workflows/release.yml) runs the tests,
    signs with the Developer ID, notarizes and publishes
    `Setal-v1.2.0.zip` on GitHub Releases.
+4. Mac App Store: bump `CFBundleVersion` again if needed, then
+
+   ```bash
+   STORE_IDENTITY="Apple Distribution: …" \
+   STORE_PROFILE=~/.setal/Setal_Mac_App_Store.provisionprofile \
+   STORE_INSTALLER="3rd Party Mac Developer Installer: …" \
+   ./build-app.sh --store                  # → dist/Setal-1.2.0.pkg
+   ASC_KEY_PATH=… ASC_KEY_ID=… ASC_ISSUER_ID=… ./Scripts/upload-app-store.sh
+   ```
+
+   `./build-app.sh --store` alone builds an ad-hoc signed sandboxed app to
+   try locally.
 
 Adding a cleanup target is usually a single entry in
 [`Catalog.swift`](Sources/SetalCore/Catalog.swift). See
