@@ -153,6 +153,7 @@ swift run Setal               # lancer sans empaqueter
 ./build-app.sh --install      # build/Setal.app, copiée dans ~/Applications
 SIGN_IDENTITY="Developer ID Application: …" ./build-app.sh
 NOTARY_PROFILE=setal ./Scripts/notarize.sh   # notariser + agrafer → dist/
+# ou avec une clé API App Store Connect : ASC_KEY_PATH, ASC_KEY_ID, ASC_ISSUER_ID
 ```
 
 Publier une version : changer la version dans `Resources/Info.plist`,

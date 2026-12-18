@@ -3,6 +3,7 @@
 #
 # Identifiants, au choix :
 #   NOTARY_PROFILE=setal            profil créé avec `xcrun notarytool store-credentials`
+#   ASC_KEY_PATH, ASC_KEY_ID, ASC_ISSUER_ID       clé API App Store Connect (.p8)
 #   APPLE_ID, APPLE_APP_PASSWORD, APPLE_TEAM_ID   (CI)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,11 +14,15 @@ mkdir -p dist
 SUBMIT="dist/Setal-notarize.zip"
 OUT="dist/Setal-v${VERSION}.zip"
 
-codesign --display --verbose=2 "$APP" 2>&1 | grep -q "Authority=Developer ID Application" \
+# Sortie lue en entier : avec pipefail, grep -q couperait le tube de codesign.
+SIGNATURE="$(codesign --display --verbose=2 "$APP" 2>&1)"
+grep -q "Authority=Developer ID Application" <<<"$SIGNATURE" \
   || { echo "✗ $APP n'est pas signée Developer ID (lancer build-app.sh avec SIGN_IDENTITY)"; exit 1; }
 
 if [ -n "${NOTARY_PROFILE:-}" ]; then
   CREDS=(--keychain-profile "$NOTARY_PROFILE")
+elif [ -n "${ASC_KEY_PATH:-}" ]; then
+  CREDS=(--key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID")
 else
   CREDS=(--apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id "$APPLE_TEAM_ID")
 fi

@@ -177,6 +177,7 @@ swift run Setal               # run without bundling (texts stay in French)
 ./build-app.sh                # build/Setal.app (ad-hoc signed)
 SIGN_IDENTITY="Developer ID Application: …" ./build-app.sh
 NOTARY_PROFILE=setal ./Scripts/notarize.sh   # notarize + staple → dist/
+# or with an App Store Connect API key: ASC_KEY_PATH, ASC_KEY_ID, ASC_ISSUER_ID
 ./Scripts/sync-strings.sh     # add new strings to the String Catalog
 ```
 
