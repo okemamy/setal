@@ -293,6 +293,10 @@ struct ProcessRowView: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.red)
                 .help(message)
+        case .ready where !DevProcesses.measuresFootprint:
+            // Bac à sable : seule la mémoire résidente est lisible, bien en
+            // dessous de la réalité pour un processus passé en swap.
+            EmptyView()
         case .ready:
             Text(Format.bytes(row.process.footprint))
                 .font(.callout.weight(row.process.footprint >= 1_000_000_000 ? .semibold : .regular).monospacedDigit())

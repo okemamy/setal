@@ -301,6 +301,10 @@ public enum DevProcesses {
     /// Setal peut-elle arrêter des processus ? Pas dans le bac à sable.
     public static var canStop: Bool { !Sandbox.isActive }
 
+    /// La mémoire réelle (swap et compression compris) est-elle lisible ?
+    /// Pas dans le bac à sable : `proc_pid_rusage` y est refusé.
+    public static var measuresFootprint: Bool { !Sandbox.isActive }
+
     public static func snapshot() async -> Snapshot {
         let lines: [PSLine]
         if Sandbox.isActive {
@@ -364,7 +368,10 @@ public enum DevProcesses {
             .filter { $0.footprint >= 300_000_000 }
             .sorted { $0.footprint > $1.footprint }
             .prefix(6)
-        return Snapshot(processes: processes.sorted { $0.footprint > $1.footprint }, heavyApps: Array(heavyApps))
+        // Sans la mémoire réelle (bac à sable), les plus anciens d'abord.
+        let sorted = measuresFootprint ? processes.sorted { $0.footprint > $1.footprint }
+                                       : processes.sorted { $0.uptime > $1.uptime }
+        return Snapshot(processes: sorted, heavyApps: Array(heavyApps))
     }
 
     /// Setal et ses parents : jamais proposés à l'arrêt.
