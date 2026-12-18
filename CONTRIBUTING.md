@@ -27,6 +27,19 @@ adding a new cleanup target is usually small.
    and say so: maintainers will complete the rest.
 5. `swift test` and `./build-app.sh`, then try the item on your Mac.
 
+## Worktrees, databases and processes
+
+These features do not delete files themselves: git, PostgreSQL and signals
+do. Keep it that way.
+
+- Worktrees: `git worktree remove` without `--force`, `git branch -d`
+  (never `-D`), and `Worktrees.isRemovable` checked again right before.
+- Databases: only names where `test` is a whole word
+  (`PostgresTestDatabases.isTestDatabase`), never one with open connections.
+- Processes: add a pattern to `DevProcesses.classify` with a test using the
+  real command line (`ps -axww -o command=`). Never target an app the user
+  opened, Setal itself or its parents.
+
 ## Adding a language
 
 Add it to the String Catalog, to `CFBundleLocalizations` in

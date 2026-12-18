@@ -10,6 +10,10 @@
   14 langues : English · Français · Español · Português · Deutsch · Italiano · Nederlands · Русский · Türkçe · العربية · 日本語 · 한국어 · 简体中文 · 繁體中文
 </p>
 
+<p align="center">
+  <img src="docs/screenshot.png" width="760" alt="Fenêtre de Setal">
+</p>
+
 > *Setal* — « nettoyer, rendre propre » en wolof. Clin d'œil au mouvement
 > **Set Setal** qui a vu la jeunesse de Dakar nettoyer la ville en 1990.
 > Une app [OKEMAMY](http://okemamy.com/) · [Read in English](README.md).
@@ -70,6 +74,12 @@ Docker (47 Go), simulateurs iOS (25 Go), Gradle (18 Go) et émulateurs Android
   Homebrew.
 - **Journal** de chaque commande et chemin.
 
+Les règles sont dans [`PathGuard.swift`](Sources/SetalCore/PathGuard.swift),
+[`ProjectScanner.swift`](Sources/SetalCore/ProjectScanner.swift),
+[`Worktrees.swift`](Sources/SetalCore/Worktrees.swift),
+[`Postgres.swift`](Sources/SetalCore/Postgres.swift) et
+[`Memory.swift`](Sources/SetalCore/Memory.swift), couvertes par des tests.
+
 ## Soutenir Setal
 
 Setal est gratuite et open source. Si elle t'a fait gagner des gigaoctets,
@@ -94,6 +104,39 @@ Les versions publiées sont signées (Developer ID) et notarisées par Apple :
 elles s'ouvrent sans alerte. App universelle Apple Silicon et Intel, macOS 14
 ou plus récent.
 
+### Pourquoi pas le Mac App Store ?
+
+Une app du Mac App Store doit tourner dans le bac à sable d'Apple, qui ne
+lui laisse que son propre dossier et les fichiers choisis à la main. Setal ne
+pourrait plus atteindre `~/Library/Developer`, `~/.gradle` ou ton dossier de
+code, ni y lancer `docker`, `xcrun simctl`, `git` ou `psql`, ni arrêter un
+autre processus : plus rien ne marcherait. Elle est donc distribuée hors du
+store, signée et notarisée par Apple.
+
+## Prérequis
+
+Chaque onglet n'utilise que les outils déjà installés ; s'il en manque un,
+ses éléments sont simplement indisponibles.
+
+| Fonction | Il faut |
+|---|---|
+| Docker | Docker Desktop, OrbStack ou Colima, démarré |
+| Simulateurs et runtimes | Xcode (`xcrun simctl`) |
+| Onglet Worktrees | `git` (Command Line Tools d'Xcode) |
+| Bases PostgreSQL de test | `psql` qui se connecte au serveur local sans mot de passe (Homebrew, Postgres.app) |
+| Onglet Mémoire | rien |
+
+## Autorisations
+
+Certains éléments (sauvegardes iPhone, Corbeille) sont dans des dossiers
+protégés par macOS. Setal affiche **Autoriser…** à côté : le bouton ouvre
+**Réglages Système › Confidentialité et sécurité › Accès complet au disque**,
+où l'on active Setal. Tout le reste marche sans.
+
+Quand Docker est arrêté, macOS peut demander si Setal peut accéder aux
+données d'autres apps : c'est Setal qui mesure l'image disque de Docker. On
+peut refuser.
+
 ## Langues
 
 14 langues : français, anglais, espagnol, portugais, allemand, italien,
@@ -101,6 +144,28 @@ néerlandais, russe, turc, arabe, japonais, coréen, chinois simplifié et
 traditionnel. L'app suit la langue du système ; on peut la changer dans
 **Setal › Réglages… (⌘,)**. Textes dans `Resources/Localizable.xcstrings` ; après avoir
 ajouté un texte : `./Scripts/sync-strings.sh`, puis traduire dans Xcode.
+
+## Développement
+
+```bash
+swift test                    # tests : garde-fou, scanners, worktrees, processus…
+swift run Setal               # lancer sans empaqueter
+./build-app.sh --install      # build/Setal.app, copiée dans ~/Applications
+SIGN_IDENTITY="Developer ID Application: …" ./build-app.sh
+NOTARY_PROFILE=setal ./Scripts/notarize.sh   # notariser + agrafer → dist/
+```
+
+Publier une version : changer la version dans `Resources/Info.plist`,
+déplacer les notes « Unreleased » du [CHANGELOG](CHANGELOG.md), puis
+`git tag v1.2.0 && git push origin main v1.2.0`. Le workflow
+[Release](.github/workflows/release.yml) teste, signe, notarise et publie le
+zip dans les Releases GitHub.
+
+## Pas couvert (exprès)
+
+- Les caches système de `/Library` ou `/private/var` (droits admin).
+- Les anciennes versions d'Xcode dans `/Applications` : à supprimer dans le Finder.
+- Les pièces jointes de Mail et Messages : données personnelles.
 
 ## Contribuer
 

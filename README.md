@@ -91,9 +91,11 @@ Setal deletes things. It is built to make that boring:
   never stops itself, its parents, or an app.
 - **Everything is logged.** The Log window lists every command and path.
 
-The rules live in [`PathGuard.swift`](Sources/SetalCore/PathGuard.swift) and
-[`ProjectScanner.swift`](Sources/SetalCore/ProjectScanner.swift), and are
-covered by tests.
+The rules live in [`PathGuard.swift`](Sources/SetalCore/PathGuard.swift),
+[`ProjectScanner.swift`](Sources/SetalCore/ProjectScanner.swift),
+[`Worktrees.swift`](Sources/SetalCore/Worktrees.swift),
+[`Postgres.swift`](Sources/SetalCore/Postgres.swift) and
+[`Memory.swift`](Sources/SetalCore/Memory.swift), and are covered by tests.
 
 ## Support Setal
 
@@ -118,6 +120,15 @@ Releases are signed with a Developer ID and notarized by Apple, so they open
 without any warning. Universal binary: Apple Silicon and Intel, macOS 14 or
 later.
 
+### Why not the Mac App Store?
+
+Apps on the Mac App Store must run in Apple's sandbox. The sandbox only lets
+an app touch its own container and the files you pick by hand: Setal could
+no longer reach `~/Library/Developer`, `~/.gradle` or your code folder, run
+`docker`, `xcrun simctl`, `git` or `psql` on them, or stop another process.
+Everything Setal does would stop working, so it ships outside the store,
+signed and notarized by Apple instead.
+
 ### Build from source
 
 Requires macOS 14+ and Xcode 15+.
@@ -126,6 +137,19 @@ Requires macOS 14+ and Xcode 15+.
 # from a clone of this repository
 ./build-app.sh --install   # builds build/Setal.app and copies it to ~/Applications
 ```
+
+## Requirements
+
+Each tab only uses the tools you already have. A missing tool only makes
+its items unavailable.
+
+| Feature | Needs |
+|---|---|
+| Docker items | Docker Desktop, OrbStack or Colima, running |
+| Simulators and runtimes | Xcode (`xcrun simctl`) |
+| Worktrees tab | `git` (Xcode Command Line Tools) |
+| PostgreSQL test databases | `psql` connecting to the local server without a password (Homebrew, Postgres.app) |
+| Memory tab | nothing |
 
 ## Permissions
 
@@ -147,7 +171,8 @@ the translations in `Resources/Localizable.xcstrings`.
 ## Development
 
 ```bash
-swift test                    # core tests: path guard, scanners, parsers, catalog
+swift test                    # core tests: path guard, scanners, parsers, catalog,
+                              # worktrees (on a real temporary git repo), processes
 swift run Setal               # run without bundling (texts stay in French)
 ./build-app.sh                # build/Setal.app (ad-hoc signed)
 SIGN_IDENTITY="Developer ID Application: …" ./build-app.sh
@@ -156,11 +181,22 @@ NOTARY_PROFILE=setal ./Scripts/notarize.sh   # notarize + staple → dist/
 ```
 
 ```
-Sources/SetalCore/   testable logic: catalog, executor, path guard, scanners, shell
-Sources/Setal/       SwiftUI interface
+Sources/SetalCore/   testable logic: catalog, executor, path guard, scanners, shell,
+                     worktrees, PostgreSQL, memory and processes
+Sources/Setal/       SwiftUI interface: one model and one view per tab
 Resources/           Info.plist, Localizable.xcstrings (String Catalog)
-Scripts/             icon generator, string sync
+Scripts/             icon generator, notarization, string sync
 ```
+
+### Releasing
+
+1. Bump `CFBundleShortVersionString` and `CFBundleVersion` in
+   `Resources/Info.plist` and move the *Unreleased* notes of
+   [CHANGELOG.md](CHANGELOG.md) under the new version.
+2. Tag and push: `git tag v1.2.0 && git push origin main v1.2.0`.
+3. The [Release workflow](.github/workflows/release.yml) runs the tests,
+   signs with the Developer ID, notarizes and publishes
+   `Setal-v1.2.0.zip` on GitHub Releases.
 
 Adding a cleanup target is usually a single entry in
 [`Catalog.swift`](Sources/SetalCore/Catalog.swift). See
