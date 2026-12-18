@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Worktrees tab: finds git worktrees whose branch is merged, with no change
+  and untouched for 24 hours, and removes them with `git worktree remove`
+  (optionally deleting the merged branch with `git branch -d`).
+- Memory tab: live memory, swap and pressure; stops forgotten development
+  processes (language servers, Gradle/Kotlin daemons, dev servers, Homebrew
+  databases, Docker Desktop's VM, Android emulators). Heaviest apps shown for
+  information.
+- PostgreSQL test databases (`app_test`, `app_test-3`, `app_test_<lot>`…) in
+  the System Data tab. Open databases are left alone.
+
 ## 1.0.1 — 2026-11-08
 
 - Universal binary: runs on Intel Macs as well as Apple Silicon.

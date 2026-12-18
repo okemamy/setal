@@ -376,6 +376,17 @@ public enum Catalog {
             action: .trashDynamic(installers)
         ),
 
+        // MARK: Bases de données
+        CleanupItem(
+            id: "databases.postgresTest",
+            title: String(localized: "Bases PostgreSQL de test"),
+            detail: String(localized: "Bases dont le nom contient « test » (app_test, app_test-3, app_test_lot…) : une par worktree et par processus de test parallèle."),
+            consequence: String(localized: "Recréées au prochain lancement des tests. Les bases ouvertes sont laissées."),
+            category: .databases, risk: .rebuild, defaultSelected: false,
+            probe: .postgresTestDatabases,
+            action: .dropPostgresTestDatabases
+        ),
+
         // MARK: Caches
         CleanupItem(
             id: "caches.user",

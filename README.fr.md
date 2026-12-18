@@ -33,10 +33,20 @@ Docker (47 Go), simulateurs iOS (25 Go), Gradle (18 Go) et émulateurs Android
   bun, Homebrew, uv, Cargo, Go, Maven, `~/.cache`), anciennes versions d'IDE,
   caches des apps Electron et Chrome, mises à jour iOS, sauvegardes iPhone,
   installeurs dans Téléchargements, caches, journaux, instantanés Time
-  Machine, Corbeille.
+  Machine, Corbeille, bases PostgreSQL de test (`app_test`, `app_test-3`…).
 - **Onglet Projets** : `node_modules`, `build`, `.dart_tool`, `Pods`,
   `.gradle`, `target`, `.build`, `.next`… dans ton dossier de code. Les
   projets inactifs depuis 30 jours (réglable) sont présélectionnés.
+- **Onglet Worktrees** : les worktrees git de tes dépôts (y compris ceux des
+  agents dans `.claude/worktrees`). Ceux dont la branche est fusionnée dans
+  `main`, `master` ou `develop`, sans modification et intouchés depuis 24 h
+  sont présélectionnés, et retirés avec `git worktree remove`.
+- **Onglet Mémoire** : mémoire utilisée, swap et pression en direct, puis les
+  processus de dev qui tournent pour rien : serveurs de langage ouverts
+  depuis des jours, démons Gradle et Kotlin, serveurs `bin/dev`, bases
+  Homebrew, machine virtuelle de Docker Desktop, émulateurs Android. Les apps
+  les plus gourmandes sont montrées pour information : Setal ne les quitte
+  jamais.
 
 ## Sécurité
 
@@ -50,6 +60,14 @@ Docker (47 Go), simulateurs iOS (25 Go), Gradle (18 Go) et émulateurs Android
 - **Un artefact de projet doit être prouvé** : un dossier `build` n'est
   retenu que si le fichier de son écosystème est à côté, revérifié juste
   avant la suppression.
+- **Git et PostgreSQL suppriment eux-mêmes** : `git worktree remove` sans
+  `--force` (refus s'il reste des changements), `git branch -d` (refus d'une
+  branche non fusionnée, jamais `main`, `master` ni `develop`). Seules les
+  bases dont le nom contient le mot `test` sont supprimées, jamais une base
+  ouverte.
+- **Processus arrêtés en douceur** : `SIGTERM` après avoir vérifié que le PID
+  désigne toujours la même commande, `brew services stop` pour les bases
+  Homebrew.
 - **Journal** de chaque commande et chemin.
 
 ## Soutenir Setal

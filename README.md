@@ -40,6 +40,7 @@ emulators (21 GB) were the main culprits. Afterwards: **139 GB free**.
 | Package managers | npm · Yarn Berry · pnpm · bun · Homebrew · uv · Cargo · Go modules · Maven · `~/.cache` tools |
 | Editors & IDEs | settings of outdated JetBrains / Android Studio versions · VS Code caches |
 | Apps & devices | Electron and Chrome caches · downloaded iOS updates · iPhone/iPad backups · installers in Downloads |
+| Databases | PostgreSQL test databases (`app_test`, `app_test-3`, `app_test_<worktree>`…) left by test runs |
 | Caches & system | `~/Library/Caches` · `~/Library/Logs` · local Time Machine snapshots · Trash |
 
 **Projects tab** — finds regenerable build folders in your code folder:
@@ -47,6 +48,20 @@ emulators (21 GB) were the main culprits. Afterwards: **139 GB free**.
 `.cxx`, `Pods`, SwiftPM `.build`, Rust and Maven `target`, `.next`, `.nuxt`,
 `.turbo`, `.svelte-kit`, `.parcel-cache`, `.angular`. Projects untouched for
 30 days (configurable) are preselected.
+
+**Worktrees tab** — finds the git worktrees of the repositories in your code
+folder (including the ones agents create in `.claude/worktrees`) and removes
+the finished ones with `git worktree remove`: branch merged into `main`,
+`master` or `develop`, no uncommitted change, untouched for 24 hours. Merged
+branches can be deleted too, with `git branch -d`.
+
+**Memory tab** — memory used, swap and memory pressure, live; then the
+development processes that keep running for nothing: language servers open
+for days (Ruby LSP, Java, SourceKit…), Gradle and Kotlin daemons, dev
+servers (`bin/dev`, Puma, Vite…), Homebrew databases, Docker Desktop's
+virtual machine, Android emulators. Language servers and build daemons
+running for more than 24 hours are preselected. The heaviest apps are shown
+for information only: Setal never quits them.
 
 ## Safety model
 
@@ -66,6 +81,14 @@ Setal deletes things. It is built to make that boring:
   ecosystem file sits next to it (`pubspec.yaml`, `build.gradle`…), and this
   is checked again right before deletion. Symlinks are never followed;
   `site-packages` is never touched.
+- **Git and PostgreSQL do the deleting.** Worktrees are removed with
+  `git worktree remove` (without `--force`: git refuses if anything is
+  uncommitted), branches with `git branch -d` (refuses unmerged branches,
+  never `main`/`master`/`develop`). Only databases with `test` as a word of
+  their name are dropped, never one that is open.
+- **Processes are stopped gently.** `SIGTERM` after checking the PID still
+  runs the same command; `brew services stop` for Homebrew databases. Setal
+  never stops itself, its parents, or an app.
 - **Everything is logged.** The Log window lists every command and path.
 
 The rules live in [`PathGuard.swift`](Sources/SetalCore/PathGuard.swift) and

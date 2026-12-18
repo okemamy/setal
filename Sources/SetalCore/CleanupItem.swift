@@ -26,6 +26,7 @@ public enum Category: String, CaseIterable, Sendable {
     case packages = "Gestionnaires de paquets"
     case ide = "Éditeurs & IDE"
     case apps = "Apps & appareils"
+    case databases = "Bases de données"
     case caches = "Caches"
     case system = "Système"
 
@@ -37,6 +38,7 @@ public enum Category: String, CaseIterable, Sendable {
         case .packages: String(localized: "Gestionnaires de paquets")
         case .ide: String(localized: "Éditeurs & IDE")
         case .apps: String(localized: "Apps & appareils")
+        case .databases: String(localized: "Bases de données")
         case .caches: String(localized: "Caches")
         case .system: String(localized: "Système")
         }
@@ -50,6 +52,7 @@ public enum Category: String, CaseIterable, Sendable {
         case .packages: "archivebox"
         case .ide: "chevron.left.forwardslash.chevron.right"
         case .apps: "ipad.and.iphone"
+        case .databases: "cylinder.split.1x2"
         case .caches: "tray.full"
         case .system: "clock.arrow.circlepath"
         }
@@ -69,6 +72,8 @@ public enum SizeProbe: Sendable {
     case dynamic(DynamicTarget)
     /// Taille des runtimes de simulateur que `simctl runtime delete <sélecteur>` supprimerait.
     case simRuntimes([String])
+    /// Bases PostgreSQL de test inutilisées.
+    case postgresTestDatabases
 }
 
 public indirect enum CleanupAction: Sendable {
@@ -83,6 +88,8 @@ public indirect enum CleanupAction: Sendable {
     case removeDynamic(DynamicTarget)
     /// Met à la Corbeille (récupérable) les chemins trouvés à l'exécution.
     case trashDynamic(DynamicTarget)
+    /// Supprime les bases PostgreSQL de test inutilisées.
+    case dropPostgresTestDatabases
     case sequence([CleanupAction])
 }
 
@@ -126,7 +133,7 @@ public struct CleanupItem: Identifiable, Sendable {
         switch action {
         case .removeContents(let paths): contents ? paths : []
         case .removePaths(let paths): contents ? [] : paths
-        case .shell, .docker, .removeDynamic, .trashDynamic: []
+        case .shell, .docker, .removeDynamic, .trashDynamic, .dropPostgresTestDatabases: []
         case .sequence(let actions): actions.flatMap { Self.paths(in: $0, contents: contents) }
         }
     }

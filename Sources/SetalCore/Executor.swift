@@ -30,6 +30,7 @@ public enum Executor {
         switch item.probe {
         case .paths(let paths): return !existing(paths).isEmpty
         case .dynamic(let target): return !Finder.resolve(target).isEmpty
+        case .postgresTestDatabases: return await PostgresTestDatabases.isAvailable()
         default: return true
         }
     }
@@ -70,6 +71,8 @@ public enum Executor {
             }
             let list = await Shell.run("xcrun simctl runtime list -j 2>/dev/null")
             return SimRuntimes.total(dryRun: dryRun, listJSON: list.output)
+        case .postgresTestDatabases:
+            return await PostgresTestDatabases.reclaimable()
         }
     }
 
@@ -131,6 +134,8 @@ public enum Executor {
             for command in commands {
                 try await perform(.shell(command), log: log)
             }
+        case .dropPostgresTestDatabases:
+            try await PostgresTestDatabases.drop(log: log)
         case .sequence(let actions):
             for step in actions {
                 try await perform(step, log: log)

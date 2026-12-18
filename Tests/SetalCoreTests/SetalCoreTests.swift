@@ -179,3 +179,171 @@ final class ExecutorParsingTests: XCTestCase {
         XCTAssertNil(Executor.kilobytes("du: no such file"))
     }
 }
+
+final class PostgresTestDatabasesTests: XCTestCase {
+    func testRecognizesOnlyTestDatabases() {
+        for name in ["wassaapp_test", "backend_pro_test-3", "backend_pro_test_adresse_0",
+                     "wassaapp_test_lot1812", "api-test-2", "TEST_db"] {
+            XCTAssertTrue(PostgresTestDatabases.isTestDatabase(name), name)
+        }
+        for name in ["postgres", "template1", "wassaapp_development", "contest", "testimonials",
+                     "wassaapp_dev_lot3", "app_production", "app_test_development", "keycloak-26-0-5"] {
+            XCTAssertFalse(PostgresTestDatabases.isTestDatabase(name), name)
+        }
+    }
+
+    func testParseKeepsTestDatabasesAndMarksOpenOnes() {
+        let output = "wassaapp_test|1000|0\nwassaapp_development|5000|1\napp_test-1|200|2\nbroken line\n"
+        XCTAssertEqual(PostgresTestDatabases.parse(output), [
+            .init(name: "wassaapp_test", size: 1000, inUse: false),
+            .init(name: "app_test-1", size: 200, inUse: true),
+        ])
+    }
+
+    func testDropScriptSkipsOpenDatabasesAndQuotesNames() {
+        let script = PostgresTestDatabases.dropScript(for: [
+            .init(name: "app_test-1", size: 1, inUse: false),
+            .init(name: "app_test-2", size: 1, inUse: true),
+            .init(name: "odd\"_test", size: 1, inUse: false),
+            .init(name: "app_development", size: 1, inUse: false),
+        ])
+        XCTAssertEqual(script, "DROP DATABASE IF EXISTS \"app_test-1\";\nDROP DATABASE IF EXISTS \"odd\"\"_test\";")
+    }
+}
+
+final class WorktreesTests: XCTestCase {
+    func testParsePorcelain() {
+        let output = """
+        worktree /Users/me/Codes/app
+        HEAD aaa
+        branch refs/heads/develop
+
+        worktree /Users/me/Codes/app-lot
+        HEAD bbb
+        branch refs/heads/feature/lot
+
+        worktree /Users/me/Codes/app-detached
+        HEAD ccc
+        detached
+        locked reason
+
+        worktree /Users/me/Codes/gone
+        HEAD ddd
+        prunable gitdir file points to non-existent location
+
+        """
+        let entries = Worktrees.parsePorcelain(output)
+        XCTAssertEqual(entries.map(\.path), ["/Users/me/Codes/app", "/Users/me/Codes/app-lot",
+                                             "/Users/me/Codes/app-detached", "/Users/me/Codes/gone"])
+        XCTAssertEqual(entries[1].branch, "feature/lot")
+        XCTAssertEqual(entries[1].head, "bbb")
+        XCTAssertNil(entries[2].branch)
+        XCTAssertTrue(entries[2].locked)
+        XCTAssertTrue(entries[3].prunable)
+    }
+
+    func testMainRepositoryFromGitFile() {
+        XCTAssertEqual(Worktrees.mainRepository(
+            gitdirLine: "gitdir: /Users/me/Codes/app/.git/worktrees/app-lot\n", relativeTo: "/Users/me/Codes/app-lot"),
+            "/Users/me/Codes/app")
+        XCTAssertEqual(Worktrees.mainRepository(
+            gitdirLine: "gitdir: ../app/.git/worktrees/x", relativeTo: "/Users/me/Codes/x"),
+            "/Users/me/Codes/app")
+        // Sous-module : pas un worktree.
+        XCTAssertNil(Worktrees.mainRepository(
+            gitdirLine: "gitdir: ../.git/modules/vendor", relativeTo: "/Users/me/Codes/app/vendor"))
+    }
+
+    func testRemovesRealMergedWorktreeButNeverTheMainRepository() async throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("setal-wt-\(UUID().uuidString)").resolvingSymlinksInPath()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let repo = root.appendingPathComponent("app").path
+        let lot = root.appendingPathComponent("app-lot").path
+        let wip = root.appendingPathComponent("app-wip").path
+        let setup = """
+            set -e; git init -q -b main \(repo) && cd \(repo) \
+            && git -c user.name=t -c user.email=t@t commit -q --allow-empty -m init \
+            && git worktree add -q -b feature/lot \(lot) \
+            && git worktree add -q -b feature/wip \(wip) \
+            && cd \(wip) && git -c user.name=t -c user.email=t@t commit -q --allow-empty -m wip \
+            && echo x > \(wip)/new.txt
+            """
+        let result = await Shell.run(setup)
+        XCTAssertEqual(result.status, 0, result.output)
+
+        let found = Worktrees.repositories(under: root.path)
+        XCTAssertEqual(found, [Worktrees.canonical(repo)])
+        let worktrees = await Worktrees.list(repository: found[0])
+        let byName = Dictionary(uniqueKeysWithValues: worktrees.map { ($0.name, $0) })
+        XCTAssertEqual(byName["app-lot"]?.status, .merged(into: "main"))
+        XCTAssertEqual(byName["app-lot"]?.isFinished(), false)   // trop récent
+        XCTAssertEqual(byName["app-lot"]?.isFinished(now: Date().addingTimeInterval(2 * 86_400)), true)
+        XCTAssertEqual(byName["app-wip"]?.status, .dirty(1))
+        XCTAssertNil(byName["app"])
+        XCTAssertFalse(Worktrees.isRemovable(repo, repository: repo, home: root.path))
+        XCTAssertTrue(Worktrees.isRemovable(lot, repository: repo, home: root.path))
+
+        do {
+            try await Worktrees.remove(byName["app-lot"]!, deleteMergedBranch: true) { _ in }
+            XCTFail("hors du dossier personnel : refusé")
+        } catch {}
+        try await Worktrees.remove(byName["app-lot"]!, deleteMergedBranch: true, home: root.path) { _ in }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: lot))
+        let branches = await Shell.run("git -C \(repo) branch --format='%(refname:short)'").output
+        XCTAssertFalse(branches.contains("feature/lot"))
+        XCTAssertTrue(branches.contains("feature/wip"))
+    }
+}
+
+final class DevProcessesTests: XCTestCase {
+    func testParseElapsed() {
+        XCTAssertEqual(DevProcesses.parseElapsed("05:03"), 303)
+        XCTAssertEqual(DevProcesses.parseElapsed("02:00:01"), 7201)
+        let expected: TimeInterval = 16 * 86_400 + 13 * 3_600 + 12 * 60 + 24
+        XCTAssertEqual(DevProcesses.parseElapsed("16-13:12:24"), expected)
+        XCTAssertNil(DevProcesses.parseElapsed("abc"))
+    }
+
+    func testParsePS() {
+        let lines = DevProcesses.parsePS("  412     1 16-13:12:24 /Users/me/.rbenv/versions/3.3.4/bin/ruby-lsp --flag\n bad\n")
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertEqual(lines[0].pid, 412)
+        XCTAssertEqual(lines[0].command, "/Users/me/.rbenv/versions/3.3.4/bin/ruby-lsp --flag")
+    }
+
+    func testClassify() {
+        XCTAssertEqual(DevProcesses.classify("/Users/me/.rbenv/versions/3.3.4/bin/ruby-lsp")?.kind, .languageServer)
+        XCTAssertEqual(DevProcesses.classify(
+            "/Users/me/.vscode/extensions/redhat.java-1.58.0/jre/bin/java --add-opens=x")?.name, "Java LSP")
+        XCTAssertEqual(DevProcesses.classify(
+            "/usr/bin/java -cp gradle.jar org.gradle.launcher.daemon.bootstrap.GradleDaemon 8.14")?.kind, .buildDaemon)
+        XCTAssertEqual(DevProcesses.classify(
+            "/Users/me/.vscode/extensions/redhat.java-1.58.0/jre/bin/java -cp x org.gradle.launcher.daemon.bootstrap.GradleDaemon 8.14")?.kind,
+            .buildDaemon)
+        XCTAssertEqual(DevProcesses.classify("puma 6.4.2 (tcp://localhost:3000) [wassaapp]")?.kind, .devServer)
+        XCTAssertEqual(DevProcesses.classify("/opt/homebrew/opt/postgresql@17/bin/postgres -D /opt/homebrew/var/postgresql@17")?.stop,
+                       .brewService("postgresql@17"))
+        XCTAssertNil(DevProcesses.classify("postgres: checkpointer"))
+        XCTAssertEqual(DevProcesses.classify("/opt/homebrew/opt/redis/bin/redis-server 127.0.0.1:6379")?.stop,
+                       .brewService("redis"))
+        let vm = "/System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/MacOS/com.apple.Virtualization.VirtualMachine"
+        XCTAssertNil(DevProcesses.classify(vm))
+        XCTAssertEqual(DevProcesses.classify(vm, dockerDesktop: true)?.stop, .quitApp("com.docker.docker"))
+        XCTAssertNil(DevProcesses.classify("/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"))
+        XCTAssertNil(DevProcesses.classify("claude --resume"))
+        XCTAssertNil(DevProcesses.classify("/usr/bin/invite-helper"))
+    }
+
+    func testAppName() {
+        XCTAssertEqual(DevProcesses.appName("/Applications/Brave Browser.app/Contents/MacOS/Brave Browser --x"), "Brave Browser")
+        XCTAssertNil(DevProcesses.appName("/usr/bin/ruby"))
+    }
+
+    func testMemoryStatusIsPlausible() {
+        let status = MemoryStatus.current()
+        XCTAssertGreaterThan(status.physical, 0)
+        XCTAssertGreaterThan(status.used, 0)
+        XCTAssertLessThanOrEqual(status.swapUsed, status.swapTotal)
+    }
+}

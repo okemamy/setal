@@ -7,7 +7,7 @@ struct ContentView: View {
     @State private var confirmDataLoss = false
     @State private var tab: Tab = .system
 
-    enum Tab: Hashable { case system, projects }
+    enum Tab: Hashable { case system, projects, worktrees, memory }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -15,18 +15,25 @@ struct ContentView: View {
             Picker("", selection: $tab) {
                 Text("Données système").tag(Tab.system)
                 Text("Projets").tag(Tab.projects)
+                Text("Worktrees").tag(Tab.worktrees)
+                Text("Mémoire").tag(Tab.memory)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(width: 340)
+            .frame(width: 560)
             .padding(.bottom, 12)
             Divider()
-            if tab == .system {
+            switch tab {
+            case .system:
                 systemList
                 Divider()
                 footer
-            } else {
+            case .projects:
                 ProjectsView(projects: model.projects, showLog: $showLog)
+            case .worktrees:
+                WorktreesView(worktrees: model.worktrees, projects: model.projects, showLog: $showLog)
+            case .memory:
+                MemoryView(memory: model.memory, showLog: $showLog)
             }
         }
         .frame(minWidth: 760, minHeight: 600)

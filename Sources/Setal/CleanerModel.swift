@@ -42,6 +42,8 @@ final class CleanerModel: ObservableObject {
     @Published var lastRunFreed: Int64?
 
     let projects = ProjectsModel()
+    let worktrees = WorktreesModel()
+    let memory = MemoryModel()
 
     init() {
         rows = Catalog.items.map { Row(item: $0, selected: $0.defaultSelected) }
@@ -53,6 +55,10 @@ final class CleanerModel: ObservableObject {
             self.refreshDisk()
             self.lastRunFreed = freed
         }
+        worktrees.root = { [weak self] in self?.projects.root ?? ProjectScanner.suggestedRoot() }
+        worktrees.onLog = { [weak self] line in self?.append(line) }
+        worktrees.onCleaned = projects.onCleaned
+        memory.onLog = { [weak self] line in self?.append(line) }
     }
 
     var isBusy: Bool { phase != .idle }
