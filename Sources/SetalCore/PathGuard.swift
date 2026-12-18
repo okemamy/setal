@@ -6,9 +6,14 @@ import Foundation
 /// - vider `~/.Trash` et `~/.cache` (le contenu, pas le dossier) ;
 /// - mettre à la Corbeille (récupérable) un installeur posé dans `~/Downloads`.
 public enum PathGuard {
-    public static var home: String {
-        FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL.path
-    }
+    /// Le vrai dossier personnel : dans le bac à sable,
+    /// `homeDirectoryForCurrentUser` renvoie le conteneur de l'app.
+    public static let home: String = {
+        if let entry = getpwuid(getuid()), let directory = entry.pointee.pw_dir {
+            return URL(fileURLWithPath: String(cString: directory)).standardizedFileURL.path
+        }
+        return FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL.path
+    }()
 
     public static let installerExtensions: Set<String> = ["dmg", "pkg", "xip", "ipsw", "iso"]
 

@@ -46,7 +46,7 @@ final class CleanerModel: ObservableObject {
     let memory = MemoryModel()
 
     init() {
-        rows = Catalog.items.map { Row(item: $0, selected: $0.defaultSelected) }
+        rows = Catalog.available().map { Row(item: $0, selected: $0.defaultSelected) }
         refreshDisk()
         freeAtLaunch = freeBytes
         projects.onLog = { [weak self] line in self?.append(line) }

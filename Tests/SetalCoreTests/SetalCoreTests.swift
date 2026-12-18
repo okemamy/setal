@@ -347,3 +347,49 @@ final class DevProcessesTests: XCTestCase {
         XCTAssertLessThanOrEqual(status.swapUsed, status.swapTotal)
     }
 }
+
+final class SandboxTests: XCTestCase {
+    func testSandboxedCatalogKeepsOnlyFileActions() {
+        let ids = Set(Catalog.available(sandboxed: true).map(\.id))
+        XCTAssertTrue(ids.contains("xcode.derived"))
+        XCTAssertTrue(ids.contains("android.gradle"), "le pkill d'appoint est omis, la suppression reste")
+        for excluded in ["docker.prune", "databases.postgresTest", "packages.npm", "packages.brew"] {
+            XCTAssertFalse(ids.contains(excluded), excluded)
+        }
+        for item in Catalog.available(sandboxed: true) {
+            XCTAssertNil(item.availability, item.id)
+            XCTAssertFalse(Self.containsCommand(item.action), item.id)
+        }
+        XCTAssertEqual(Catalog.available(sandboxed: false).count, Catalog.items.count)
+    }
+
+    static func containsCommand(_ action: CleanupAction) -> Bool {
+        switch action {
+        case .shell, .docker, .dropPostgresTestDatabases: true
+        case .sequence(let actions): actions.contains(where: containsCommand)
+        default: false
+        }
+    }
+
+    func testParseProcArgs() {
+        var bytes: [UInt8] = []
+        withUnsafeBytes(of: Int32(3)) { bytes += $0 }
+        bytes += Array("/usr/bin/ruby".utf8) + [0, 0, 0]
+        bytes += Array("ruby".utf8) + [0] + Array("ruby-lsp".utf8) + [0] + Array("--debug".utf8) + [0]
+        bytes += Array("PATH=/usr/bin".utf8) + [0]
+        XCTAssertEqual(DevProcesses.parseProcArgs(bytes), "ruby ruby-lsp --debug")
+    }
+
+    func testKernelProcessTableFindsThisProcess() {
+        let lines = DevProcesses.kernelProcessTable()
+        let own = lines.first { $0.pid == getpid() }
+        XCTAssertNotNil(own)
+        XCTAssertEqual(own?.ppid, getppid())
+        XCTAssertGreaterThan(DevProcesses.footprint(getpid()), 0)
+    }
+
+    func testRealHome() {
+        XCTAssertFalse(PathGuard.home.contains("/Library/Containers/"))
+        XCTAssertTrue(PathGuard.home.hasPrefix("/"))
+    }
+}

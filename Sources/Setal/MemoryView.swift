@@ -138,14 +138,16 @@ struct MemoryView: View {
 
     private var footer: some View {
         HStack(spacing: 12) {
-            Menu("Sélection") {
+            if DevProcesses.canStop {
+                Menu("Sélection") {
                 Button("Ouverts depuis plus de 24 h") { memory.selectStale() }
                 Button("Tout") { memory.selectAll(true) }
                 Divider()
                 Button("Aucun") { memory.selectAll(false) }
+                }
+                .fixedSize()
+                .disabled(memory.isBusy || memory.rows.isEmpty)
             }
-            .fixedSize()
-            .disabled(memory.isBusy || memory.rows.isEmpty)
 
             Button {
                 Task { await memory.scan() }
@@ -165,18 +167,24 @@ struct MemoryView: View {
             if memory.isBusy {
                 ProgressView().controlSize(.small)
             }
-            Text(summary).foregroundStyle(.secondary)
+            if DevProcesses.canStop {
+                Text(summary).foregroundStyle(.secondary)
 
-            Button {
-                confirm = true
-            } label: {
-                Label("Arrêter", systemImage: "stop.circle")
-                    .padding(.horizontal, 6)
+                Button {
+                    confirm = true
+                } label: {
+                    Label("Arrêter", systemImage: "stop.circle")
+                        .padding(.horizontal, 6)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.setalGreen)
+                .controlSize(.large)
+                .disabled(memory.isBusy || memory.selectedRows.isEmpty)
+            } else {
+                Text("Édition App Store : copie la commande d'un processus pour l'arrêter dans le Terminal.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.setalGreen)
-            .controlSize(.large)
-            .disabled(memory.isBusy || memory.selectedRows.isEmpty)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -217,14 +225,16 @@ struct ProcessRowView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Toggle("", isOn: Binding(
-                get: { row.selected },
-                set: { memory.setSelected(row.id, $0) }
-            ))
-            .toggleStyle(.checkbox)
-            .labelsHidden()
-            .disabled(memory.isBusy || row.state != .ready)
-            .padding(.top, 2)
+            if DevProcesses.canStop {
+                Toggle("", isOn: Binding(
+                    get: { row.selected },
+                    set: { memory.setSelected(row.id, $0) }
+                ))
+                .toggleStyle(.checkbox)
+                .labelsHidden()
+                .disabled(memory.isBusy || row.state != .ready)
+                .padding(.top, 2)
+            }
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
@@ -246,6 +256,16 @@ struct ProcessRowView: View {
 
             Spacer()
 
+            if !DevProcesses.canStop {
+                Button {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(row.process.stopCommand, forType: .string)
+                } label: {
+                    Image(systemName: "doc.on.doc")
+                }
+                .buttonStyle(.borderless)
+                .help(String(localized: "Copier la commande d'arrêt : \(row.process.stopCommand)"))
+            }
             status.frame(minWidth: 80, alignment: .trailing)
         }
         .padding(.leading, 8)

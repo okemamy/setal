@@ -77,6 +77,17 @@ public struct DevProcess: Identifiable, Hashable, Sendable {
     public let uptime: TimeInterval
 
     public var id: Int32 { pid }
+
+    /// Commande à taper dans un terminal pour l'arrêter (édition Mac App Store,
+    /// où Setal ne peut pas le faire elle-même).
+    public var stopCommand: String {
+        switch stop {
+        case .terminate: "kill \(pid)"
+        case .brewService(let formula): "brew services stop \(formula)"
+        case .quitApp(let bundleID): "osascript -e 'tell application id \"\(bundleID)\" to quit'"
+        case .command(let command): command
+        }
+    }
 }
 
 /// Une app gourmande, pour information : Setal ne la quitte pas.
@@ -227,7 +238,59 @@ public enum DevProcesses {
                 proc_pid_rusage(pid, RUSAGE_INFO_V4, $0)
             }
         }
-        return result == 0 ? Int64(info.ri_phys_footprint) : 0
+        if result == 0 { return Int64(info.ri_phys_footprint) }
+        // Bac à sable : proc_pid_rusage est refusé, la mémoire résidente reste lisible.
+        var task = proc_taskinfo()
+        let size = Int32(MemoryLayout<proc_taskinfo>.size)
+        return proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &task, size) == size ? Int64(task.pti_resident_size) : 0
+    }
+
+    /// Table des processus lue avec sysctl, au même format que `ps`.
+    static func kernelProcessTable(now: Date = Date()) -> [PSLine] {
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0]
+        var size = 0
+        guard sysctl(&mib, 4, nil, &size, nil, 0) == 0 else { return [] }
+        let capacity = size / MemoryLayout<kinfo_proc>.stride + 16
+        var procs = [kinfo_proc](repeating: kinfo_proc(), count: capacity)
+        size = capacity * MemoryLayout<kinfo_proc>.stride
+        guard sysctl(&mib, 4, &procs, &size, nil, 0) == 0 else { return [] }
+        let count = size / MemoryLayout<kinfo_proc>.stride
+        return procs.prefix(count).compactMap { proc in
+            let pid = proc.kp_proc.p_pid
+            guard pid > 0, let command = arguments(of: pid) else { return nil }
+            let start = proc.kp_proc.p_un.__p_starttime
+            let started = Date(timeIntervalSince1970: TimeInterval(start.tv_sec) + TimeInterval(start.tv_usec) / 1_000_000)
+            return PSLine(pid: pid, ppid: proc.kp_eproc.e_ppid,
+                          uptime: max(0, now.timeIntervalSince(started)), command: command)
+        }
+    }
+
+    /// Ligne de commande complète (KERN_PROCARGS2), arguments séparés par des espaces.
+    static func arguments(of pid: Int32) -> String? {
+        var mib: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+        var size = 0
+        guard sysctl(&mib, 3, nil, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else { return nil }
+        var buffer = [UInt8](repeating: 0, count: size)
+        guard sysctl(&mib, 3, &buffer, &size, nil, 0) == 0 else { return nil }
+        return parseProcArgs(Array(buffer.prefix(size)))
+    }
+
+    /// Format KERN_PROCARGS2 : argc (Int32), chemin de l'exécutable, zéros de
+    /// remplissage, puis argc chaînes terminées par zéro.
+    static func parseProcArgs(_ bytes: [UInt8]) -> String? {
+        guard bytes.count > 4 else { return nil }
+        let argc = Int(bytes.withUnsafeBytes { $0.load(as: Int32.self) })
+        var index = 4
+        while index < bytes.count, bytes[index] != 0 { index += 1 }   // chemin de l'exécutable
+        while index < bytes.count, bytes[index] == 0 { index += 1 }   // remplissage
+        var arguments: [String] = []
+        while arguments.count < argc, index < bytes.count {
+            let start = index
+            while index < bytes.count, bytes[index] != 0 { index += 1 }
+            arguments.append(String(decoding: bytes[start..<index], as: UTF8.self))
+            index += 1
+        }
+        return arguments.isEmpty ? nil : arguments.joined(separator: " ")
     }
 
     public struct Snapshot: Sendable {
@@ -235,9 +298,17 @@ public enum DevProcesses {
         public let heavyApps: [HeavyApp]
     }
 
+    /// Setal peut-elle arrêter des processus ? Pas dans le bac à sable.
+    public static var canStop: Bool { !Sandbox.isActive }
+
     public static func snapshot() async -> Snapshot {
-        let output = await Shell.run("ps -axww -o pid=,ppid=,etime=,command=").output
-        let lines = parsePS(output)
+        let lines: [PSLine]
+        if Sandbox.isActive {
+            // `ps` est interdit dans le bac à sable ; sysctl reste permis.
+            lines = kernelProcessTable()
+        } else {
+            lines = parsePS(await Shell.run("ps -axww -o pid=,ppid=,etime=,command=").output)
+        }
         let own = ownLineage(lines)
         var children: [Int32: [Int32]] = [:]
         for line in lines { children[line.ppid, default: []].append(line.pid) }

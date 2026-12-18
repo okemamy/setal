@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct SetalApp: App {
     @StateObject private var model = CleanerModel()
+    @StateObject private var access = FolderAccess()
 
     init() {
         // Lancée via `swift run`, l'app doit se déclarer comme app normale
@@ -19,7 +20,13 @@ struct SetalApp: App {
 
     var body: some Scene {
         WindowGroup("Setal") {
-            ContentView()
+            Group {
+                if access.isGranted {
+                    ContentView()
+                } else {
+                    AccessView(access: access)
+                }
+            }
                 .environmentObject(model)
                 .environment(\.layoutDirection, Self.layoutDirection)
                 .onAppear { NSApplication.shared.activate(ignoringOtherApps: true) }

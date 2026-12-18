@@ -73,11 +73,11 @@ struct SettingsView: View {
     }
 
     private func relaunch() {
-        let path = Bundle.main.bundlePath
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/bin/sh")
-        process.arguments = ["-c", "sleep 1; /usr/bin/open \"$0\"", path]
-        try? process.run()
-        NSApplication.shared.terminate(nil)
+        // Une nouvelle instance, puis on quitte (permis aussi dans le bac à sable).
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
+            DispatchQueue.main.async { NSApplication.shared.terminate(nil) }
+        }
     }
 }

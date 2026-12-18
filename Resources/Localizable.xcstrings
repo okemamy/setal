@@ -4046,6 +4046,170 @@
         }
       }
     },
+    "Autoriser": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlauben"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toestaan"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin ver"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سماح"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許"
+          }
+        }
+      }
+    },
+    "Autoriser Setal à lire ton dossier personnel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Setal to read your home folder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite que Setal lea tu carpeta personal"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permita que o Setal leia sua pasta pessoal"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setal Zugriff auf deinen Benutzerordner erlauben"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti a Setal di leggere la tua cartella Inizio"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sta Setal toe je thuismap te lezen"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешите Setal читать вашу папку пользователя"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setal'ın ana klasörünü okumasına izin ver"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسمح لـ Setal بقراءة مجلد المستخدم"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setal にホームフォルダの読み取りを許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setal이 홈 폴더를 읽도록 허용"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许 Setal 读取你的个人文件夹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許 Setal 讀取你的個人資料夾"
+          }
+        }
+      }
+    },
     "Autoriser…": {
       "localizations": {
         "ar": {
@@ -6676,6 +6840,88 @@
         }
       }
     },
+    "Choisir mon dossier personnel…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose My Home Folder…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir mi carpeta personal…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher minha pasta pessoal…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meinen Benutzerordner wählen …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli la mia cartella Inizio…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mijn thuismap kiezen…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать папку пользователя…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana klasörümü seç…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختيار مجلد المستخدم…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームフォルダを選択…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 폴더 선택…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择我的个人文件夹…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇我的個人資料夾…"
+          }
+        }
+      }
+    },
     "Choisir…": {
       "localizations": {
         "ar": {
@@ -6754,6 +7000,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "選擇…"
+          }
+        }
+      }
+    },
+    "Choisis ton dossier personnel (%@) pour que Setal puisse mesurer et nettoyer ses caches.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your home folder (%@) so Setal can measure and clean its caches."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige tu carpeta personal (%@) para que Setal pueda medir y limpiar sus cachés."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha sua pasta pessoal (%@) para que o Setal possa medir e limpar os caches."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle deinen Benutzerordner (%@), damit Setal seine Caches messen und bereinigen kann."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli la tua cartella Inizio (%@) perché Setal possa misurarne e pulirne le cache."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies je thuismap (%@) zodat Setal de caches kan meten en opschonen."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите папку пользователя (%@), чтобы Setal мог измерить и очистить её кэши."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setal'ın önbellekleri ölçüp temizleyebilmesi için ana klasörünü (%@) seç."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر مجلد المستخدم (%@) ليتمكن Setal من قياس ذاكرات التخزين المؤقت وتنظيفها."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setal がキャッシュを測定・削除できるよう、ホームフォルダ（%@）を選択してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setal이 캐시를 측정하고 정리할 수 있도록 홈 폴더(%@)를 선택하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择你的个人文件夹（%@），让 Setal 能测量并清理其中的缓存。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇你的個人資料夾（%@），讓 Setal 能測量並清理其中的快取。"
           }
         }
       }
@@ -6918,6 +7246,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "拷貝"
+          }
+        }
+      }
+    },
+    "Copier la commande d'arrêt : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the stop command: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar el comando para detenerlo: %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar o comando para pará-lo: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehl zum Beenden kopieren: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia il comando di arresto: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopcommando kopiëren: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать команду остановки: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durdurma komutunu kopyala: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ أمر الإيقاف: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止コマンドをコピー：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지 명령 복사: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制停止命令：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝停止指令：%@"
           }
         }
       }
@@ -9132,6 +9542,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要在 Android Studio（Device Manager）中重新建立模擬器。"
+          }
+        }
+      }
+    },
+    "Il faut choisir ton dossier personnel lui-même : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your home folder itself: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige tu carpeta personal en sí: %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha a própria pasta pessoal: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle den Benutzerordner selbst: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli proprio la cartella Inizio: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies de thuismap zelf: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите саму папку пользователя: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana klasörün kendisini seç: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر مجلد المستخدم نفسه: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームフォルダそのものを選択してください：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 폴더 자체를 선택하세요: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择个人文件夹本身：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請選擇個人資料夾本身：%@"
           }
         }
       }
@@ -11510,6 +12002,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "已合併的分支用 git branch -d 刪除，未合併的分支會被拒絕。"
+          }
+        }
+      }
+    },
+    "Les caches de développement sont rangés dans ton dossier personnel : ~/Library/Developer, ~/.gradle, ~/.npm, ton dossier de code… Le Mac App Store impose de te demander ton accord avant d'y toucher. Setal ne supprime toujours rien sans que tu le demandes, et rien ne quitte ton Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Development caches live in your home folder: ~/Library/Developer, ~/.gradle, ~/.npm, your code folder… The Mac App Store requires your permission before Setal can touch them. Setal still deletes nothing until you ask, and nothing leaves your Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las cachés de desarrollo están en tu carpeta personal: ~/Library/Developer, ~/.gradle, ~/.npm, tu carpeta de código… El Mac App Store exige tu permiso antes de tocarlas. Setal sigue sin borrar nada hasta que lo pidas, y nada sale de tu Mac."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os caches de desenvolvimento ficam na sua pasta pessoal: ~/Library/Developer, ~/.gradle, ~/.npm, sua pasta de código… A Mac App Store exige sua permissão antes de mexer neles. O Setal continua sem apagar nada até você pedir, e nada sai do seu Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entwicklungs-Caches liegen in deinem Benutzerordner: ~/Library/Developer, ~/.gradle, ~/.npm, dein Code-Ordner … Der Mac App Store verlangt deine Erlaubnis, bevor Setal sie anfasst. Setal löscht weiterhin nichts, bevor du es verlangst, und nichts verlässt deinen Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cache di sviluppo stanno nella tua cartella Inizio: ~/Library/Developer, ~/.gradle, ~/.npm, la cartella del codice… Il Mac App Store richiede il tuo consenso prima di toccarle. Setal continua a non eliminare nulla finché non lo chiedi, e nulla lascia il tuo Mac."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontwikkelcaches staan in je thuismap: ~/Library/Developer, ~/.gradle, ~/.npm, je codemap… De Mac App Store vereist je toestemming voordat Setal ze aanraakt. Setal verwijdert nog steeds niets tot je erom vraagt, en niets verlaat je Mac."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кэши разработки лежат в папке пользователя: ~/Library/Developer, ~/.gradle, ~/.npm, папка с кодом… Mac App Store требует вашего разрешения, прежде чем Setal их тронет. Setal по-прежнему ничего не удаляет без вашей команды, и ничего не покидает ваш Mac."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geliştirme önbellekleri ana klasöründe durur: ~/Library/Developer, ~/.gradle, ~/.npm, kod klasörün… Mac App Store, Setal'ın onlara dokunmadan önce iznini almasını şart koşar. Setal yine sen istemeden hiçbir şey silmez ve hiçbir şey Mac'inden çıkmaz."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توجد ذاكرات التخزين المؤقت للتطوير في مجلد المستخدم: ‎~/Library/Developer و‎~/.gradle و‎~/.npm ومجلد الشيفرة… يشترط Mac App Store إذنك قبل أن يلمسها Setal. لا يحذف Setal أي شيء قبل أن تطلب، ولا يغادر أي شيء جهازك."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開発用キャッシュはホームフォルダにあります：~/Library/Developer、~/.gradle、~/.npm、コードのフォルダ… Mac App Store では、Setal が触れる前にあなたの許可が必要です。Setal は指示があるまで何も削除せず、データが Mac の外に出ることもありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개발 캐시는 홈 폴더에 있습니다: ~/Library/Developer, ~/.gradle, ~/.npm, 코드 폴더… Mac App Store는 Setal이 이를 건드리기 전에 사용자의 허락을 받도록 요구합니다. Setal은 요청 전에는 아무것도 삭제하지 않으며, 어떤 데이터도 Mac 밖으로 나가지 않습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发缓存位于你的个人文件夹：~/Library/Developer、~/.gradle、~/.npm、你的代码文件夹… Mac App Store 要求 Setal 在动它们之前先征得你的同意。Setal 在你要求之前不会删除任何东西，数据也不会离开你的 Mac。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開發快取位於你的個人資料夾：~/Library/Developer、~/.gradle、~/.npm、你的程式碼資料夾… Mac App Store 要求 Setal 動它們之前先取得你的同意。Setal 在你要求之前不會刪除任何東西，資料也不會離開你的 Mac。"
           }
         }
       }
@@ -20452,6 +21026,88 @@
         }
       }
     },
+    "macOS n'a pas accordé l'accès. Réessaie.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS did not grant access. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS no concedió el acceso. Inténtalo de nuevo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS não concedeu o acesso. Tente novamente."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS hat den Zugriff nicht gewährt. Versuche es erneut."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS non ha concesso l'accesso. Riprova."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS heeft geen toegang gegeven. Probeer het opnieuw."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS не предоставила доступ. Попробуйте ещё раз."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS erişim izni vermedi. Yeniden dene."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يمنح macOS حق الوصول. حاول مرة أخرى."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS がアクセスを許可しませんでした。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS가 접근을 허용하지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 未授予访问权限。请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 未授予存取權限。請再試一次。"
+          }
+        }
+      }
+    },
     "macOS range dans « Données système » tout ce qui n'est ni une app, ni un document : caches, disque Docker, simulateurs, caches Gradle, instantanés Time Machine… Sur un Mac de développeur, cela dépasse vite 200 Go.": {
       "localizations": {
         "ar": {
@@ -21350,6 +22006,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "編輯器與 IDE"
+          }
+        }
+      }
+    },
+    "Édition App Store : copie la commande d'un processus pour l'arrêter dans le Terminal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store edition: copy a process's command to stop it in Terminal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edición App Store: copia el comando de un proceso para detenerlo en Terminal."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edição App Store: copie o comando de um processo para pará-lo no Terminal."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Store-Edition: Kopiere den Befehl eines Prozesses, um ihn im Terminal zu beenden."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edizione App Store: copia il comando di un processo per arrestarlo nel Terminale."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store-editie: kopieer het commando van een proces om het in Terminal te stoppen."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Версия из App Store: скопируйте команду процесса, чтобы остановить его в Терминале."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store sürümü: bir işlemi Terminal'de durdurmak için komutunu kopyala."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إصدار App Store: انسخ أمر العملية لإيقافها في Terminal."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store 版：プロセスのコマンドをコピーして、ターミナルで停止してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store 버전: 프로세스의 명령을 복사해 터미널에서 중지하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store 版：复制进程的命令，在终端中停止它。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store 版：拷貝處理程序的指令，在終端機中停止它。"
           }
         }
       }

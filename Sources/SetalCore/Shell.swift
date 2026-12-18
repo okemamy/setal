@@ -10,6 +10,11 @@ public enum Shell {
     /// récupère celui du shell de connexion de l'utilisateur (nvm, fvm, mise,
     /// asdf…), complété par les emplacements habituels.
     public static let searchPath: String = {
+        // Bac à sable : seuls les outils du système et d'Xcode, appelés directement.
+        if Sandbox.isActive {
+            return ([Sandbox.developerBin].compactMap { $0 } + ["/usr/bin", "/bin", "/usr/sbin", "/sbin"])
+                .joined(separator: ":")
+        }
         let home = PathGuard.home
         let fallback = [
             "/opt/homebrew/bin", "/opt/homebrew/sbin", "/usr/local/bin",
