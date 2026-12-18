@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-18
 
 - Worktrees tab: finds git worktrees whose branch is merged, with no change
   and untouched for 24 hours, and removes them with `git worktree remove`
